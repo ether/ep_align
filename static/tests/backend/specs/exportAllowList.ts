@@ -55,6 +55,7 @@ describe('ep_align - crafted align attribute in HTML export', function () {
         throw new Error(`crafted align leaked into export: ${html}`);
       }
       if (!html.includes('hello')) throw new Error(`line text missing: ${html}`);
+      if (html.includes('*hello')) throw new Error(`line marker left in export: ${html}`);
     });
   }
 });

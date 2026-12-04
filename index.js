@@ -39,10 +39,13 @@ const _analyzeLine = (alineAttrs, apool) => {
 // line, apool, attribLine, text
 exports.getLineHTMLForExport = async (hookName, context) => {
   const align = _analyzeLine(context.attribLine, context.apool);
-  if (align && ALIGNMENTS.includes(align)) {
-    if (context.text.indexOf('*') === 0) {
-      context.lineContent = context.lineContent.replace('*', '');
-    }
+  if (!align) return;
+  // The line marker belongs to any line with an align attribute, whether or
+  // not the value itself is one we export.
+  if (context.text.indexOf('*') === 0) {
+    context.lineContent = context.lineContent.replace('*', '');
+  }
+  if (ALIGNMENTS.includes(align)) {
     const heading = context.lineContent.match(/<h([1-6])([^>]+)?>/);
 
     if (heading) {
