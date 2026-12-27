@@ -20,7 +20,8 @@
         "collectContentPre": "ep_align/static/js/shared",
         "collectContentPost": "ep_align/static/js/shared",
         "padInitToolbar": "ep_align/index",
-        "getLineHTMLForExport": "ep_align/index"
+        "getLineHTMLForExport": "ep_align/index",
+        "importDocxParagraphStyles": "ep_align/index"
       }
     }
   ]
