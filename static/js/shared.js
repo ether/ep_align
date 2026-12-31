@@ -6,39 +6,37 @@ const tags = ['left', 'center', 'justify', 'right'];
 // boundary keeps us from accidentally matching `vertical-align` etc.
 const STYLE_TEXT_ALIGN_RE = /(?:^|;|\s)text-align\s*:\s*(left|center|right|justify)\b/i;
 
+// The alignment an element sets, either with its tag or with its style. The style is
+// what Etherpad's HTML export and its .docx import write on `<p>` and headings.
+const alignmentOf = ({tname, styl}) => {
+  const m = STYLE_TEXT_ALIGN_RE.exec(styl || '');
+  if (m) return m[1].toLowerCase();
+  return tags.includes(tname) ? tname : null;
+};
+
 exports.collectContentPre = (hookName, context, cb) => {
-  const tname = context.tname;
-  const state = context.state;
-  const lineAttributes = state.lineAttributes;
-  const tagIndex = tags.indexOf(tname);
-  if (tname === 'div' || tname === 'p') {
+  const {tname, state} = context;
+  const {lineAttributes} = state;
+  const alignment = alignmentOf(context);
+  if (alignment) {
+    // Remember the alignment around this element for collectContentPost.
+    state.outerAlignments = state.outerAlignments || [];
+    state.outerAlignments.push(lineAttributes.align);
+    lineAttributes.align = alignment;
+  } else if (tname === 'div' || tname === 'p') {
     delete lineAttributes.align;
-  }
-  if (tagIndex >= 0) {
-    lineAttributes.align = tags[tagIndex];
-  }
-  // Pick up `style="text-align:..."` on imported HTML so a round-trip
-  // through HTML or DOCX preserves alignment. Etherpad core's
-  // `getLineHTMLForExport` already serializes the alignment to an
-  // inline style on `<p>` / `<h1..h6>`, but without this the importer
-  // dropped it on the way back.
-  if (context.styl) {
-    const m = STYLE_TEXT_ALIGN_RE.exec(context.styl);
-    if (m) {
-      lineAttributes.align = m[1].toLowerCase();
-    }
   }
   return cb();
 };
 
-// I don't even know when this is run..
+// Runs at the end of an element, on the server only. Without this, the alignment of a
+// paragraph would also reach the list or the blank line that follows it.
 exports.collectContentPost = (hookName, context, cb) => {
-  const tname = context.tname;
-  const state = context.state;
-  const lineAttributes = state.lineAttributes;
-  const tagIndex = tags.indexOf(tname);
-  if (tagIndex >= 0) {
-    delete lineAttributes.align;
+  const {outerAlignments, lineAttributes} = context.state;
+  if (alignmentOf(context)) {
+    const outer = outerAlignments.pop();
+    if (outer) lineAttributes.align = outer;
+    else delete lineAttributes.align;
   }
   return cb();
 };
