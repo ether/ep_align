@@ -1,6 +1,6 @@
 # Agent Guide — ep_align
 
-Plugin that adds left/center/right/justify alignment buttons to the Etherpad editor toolbar, plus HTML export support for the four alignments.
+Plugin that adds left/center/right/justify alignment buttons to the Etherpad editor toolbar, plus HTML export and .docx import support for the four alignments.
 
 <!-- BEGIN etherpad-shared-rules -->
 ## Shared Etherpad rules
@@ -36,6 +36,7 @@ ep_align/
 │   │   └── shared.js                        # collectContent (shared client+server)
 │   └── tests/
 │       ├── backend/specs/exportHTML.ts      # Mocha export test
+│       ├── backend/specs/importDocx.ts      # Mocha .docx import test
 │       └── frontend-new/specs/align.spec.ts # Playwright UI test
 ├── templates/editbarButtons.ejs             # toolbar HTML
 ├── locales/<lang>.json                      # i18n strings (en.json is canonical)
@@ -75,7 +76,7 @@ pnpm --filter ep_etherpad-lite run test-ui
 
 ## Quick reference: hooks declared in `ep.json`
 
-* Server: `eejsBlock_editbarMenuLeft`, `padInitToolbar`, `getLineHTMLForExport`, `collectContentPre`, `collectContentPost`
+* Server: `eejsBlock_editbarMenuLeft`, `padInitToolbar`, `getLineHTMLForExport`, `importDocxParagraphStyles`, `collectContentPre`, `collectContentPost`
 * Client: `aceEditEvent`, `postToolbarInit`, `aceDomLineProcessLineAttributes`, `postAceInit`, `aceInitialized`, `aceAttribsToClasses`, `aceRegisterBlockElements`, `aceRegisterLineAttributes`, `collectContentPre` (shared.js)
 
 When adding a hook, register it in both `ep.json` *and* the matching `exports.<hook> = ...` in the JS file.

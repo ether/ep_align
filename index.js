@@ -62,6 +62,24 @@ exports.getLineHTMLForExport = async (hookName, context) => {
   }
 };
 
+// Word's names for the alignments we support. Left is the default, so it needs no style.
+const DOCX_ALIGNMENTS = new Map([
+  ['center', 'center'],
+  ['right', 'right'],
+  ['end', 'right'],
+  ['both', 'justify'],
+  ['justify', 'justify'],
+  ['distribute', 'justify'],
+]);
+
+// Etherpad's own .docx import: collectContentPre reads the styles returned here
+exports.importDocxParagraphStyles = (hookName, {paragraphs}) => paragraphs
+    .filter(({alignment}) => DOCX_ALIGNMENTS.has(alignment))
+    .map(({index, alignment}) => ({
+      index,
+      styles: {'text-align': DOCX_ALIGNMENTS.get(alignment)},
+    }));
+
 exports.padInitToolbar = (hookName, args, cb) => {
   const toolbar = args.toolbar;
 
