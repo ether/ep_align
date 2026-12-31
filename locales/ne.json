@@ -1,0 +1,12 @@
+{
+	"@metadata": {
+		"authors": [
+			"सरोज कुमार ढकाल"
+		]
+	},
+	"ep_align.align": "पङ्क्तिबद्ध",
+	"ep_align.toolbar.left.title": "बायाँ",
+	"ep_align.toolbar.center.title": "केन्द्र",
+	"ep_align.toolbar.right.title": "दायाँ",
+	"ep_align.toolbar.justify.title": "समरेखन गर्नुहोस्"
+}
