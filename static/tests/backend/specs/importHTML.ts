@@ -18,15 +18,19 @@ describe('import alignment from HTML', function () {
     return (await getPadHTML(pad)).replace(/(<br>)+$/, '<br>');
   };
 
+  // Each case lists every export that counts as "not aligned". A heading is
+  // plain text on its own, but stays an <h1> when ep_headings2 is also
+  // installed (as in Etherpad core's "with plugins" CI).
   for (const [what, html, expected] of [
-    ['a list', '<ul><li>one</li></ul><p>end</p>', '<ul class="bullet"><li>one</ul>end<br>'],
-    ['a blank line', '<p></p><p>end</p>', '<br>end<br>'],
-    ['a heading', '<h1>two</h1><p>end</p>', 'two<br>end<br>'],
-    ['text', 'end', 'end<br>'],
-  ]) {
+    ['a list', '<ul><li>one</li></ul><p>end</p>', ['<ul class="bullet"><li>one</ul>end<br>']],
+    ['a blank line', '<p></p><p>end</p>', ['<br>end<br>']],
+    ['a heading', '<h1>two</h1><p>end</p>', ['two<br>end<br>', '<h1>two</h1><br>end<br>']],
+    ['text', 'end', ['end<br>']],
+  ] as [string, string, string[]][]) {
     it(`does not align ${what} after an aligned paragraph`, async function () {
-      assert.equal(await importAndExport(center('Title') + html),
-          `${center('Title')}<br>${expected}`);
+      const actual = await importAndExport(center('Title') + html);
+      assert.ok(expected.some((e) => actual === `${center('Title')}<br>${e}`),
+          `unexpected export: ${actual}`);
     });
   }
 
