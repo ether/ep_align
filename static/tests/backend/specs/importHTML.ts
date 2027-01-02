@@ -15,7 +15,8 @@ describe('import alignment from HTML', function () {
   const importAndExport = async (html: string) => {
     const pad = await padManager.getPad(randomString(10), '\n');
     await setPadHTML(pad, `<html><body>${html}</body></html>`);
-    return (await getPadHTML(pad)).replace(/(<br>)+$/, '<br>');
+    // ep_headings2 keeps the heading if it is installed.
+    return (await getPadHTML(pad)).replace(/<\/?h1>/g, '').replace(/(<br>)+$/, '<br>');
   };
 
   // Each case lists every export that counts as "not aligned". A heading is
